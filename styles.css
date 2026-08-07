@@ -1,0 +1,25 @@
+::highlight(half-bold-primary) {
+  color: var(--text-normal);
+  -webkit-text-stroke-color: currentColor;
+  -webkit-text-stroke-width: var(--half-bold-stroke-width, 0.02em);
+  text-shadow: var(--half-bold-ink-shadow, 0 0 0.06em currentColor);
+}
+
+::highlight(half-bold-secondary) {
+  color: color-mix(
+    in srgb,
+    var(--text-normal) calc(var(--half-bold-faded-opacity, 0.8) * 100%),
+    transparent
+  );
+}
+
+.half-bold-primary {
+  color: var(--text-normal);
+  font-weight: var(--half-bold-primary-weight, 700);
+  text-shadow: var(--half-bold-ink-shadow, 0 0 0.04em currentColor);
+}
+
+.half-bold-secondary {
+  color: var(--text-normal);
+  opacity: var(--half-bold-faded-opacity, 0.8);
+}
