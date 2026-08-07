@@ -12,6 +12,8 @@ import {
   type SettingsController,
 } from "./settings";
 
+declare const __HALF_BOLD_STYLES__: string;
+
 export default class HalfBoldPlugin extends Plugin implements SettingsController {
   settings: HalfBoldSettings = { ...DEFAULT_SETTINGS };
 
@@ -25,6 +27,7 @@ export default class HalfBoldPlugin extends Plugin implements SettingsController
   async onload(): Promise<void> {
     const storedData = await this.loadData();
     this.settings = normalizeSettings(storedData);
+    this.addStyle();
     this.applyCssVariables();
 
     this.addRibbonIcon("bold", "切换 Half Bold / Toggle Half Bold", () => {
@@ -71,6 +74,7 @@ export default class HalfBoldPlugin extends Plugin implements SettingsController
     this.activeRenderer?.clear();
     this.highlightRenderer.clear();
     this.classicRenderer.clear();
+    this.removeStyle();
     this.clearCssVariables();
   }
 
@@ -177,6 +181,18 @@ export default class HalfBoldPlugin extends Plugin implements SettingsController
     root.style.removeProperty("--half-bold-primary-weight");
     root.style.removeProperty("--half-bold-stroke-width");
     root.style.removeProperty("--half-bold-ink-shadow");
+  }
+
+  private addStyle(): void {
+    const style = document.createElement("style");
+    style.id = "half-bold-styles";
+    style.textContent = __HALF_BOLD_STYLES__;
+    document.head.appendChild(style);
+    this.register(() => style.remove());
+  }
+
+  private removeStyle(): void {
+    document.getElementById("half-bold-styles")?.remove();
   }
 }
 

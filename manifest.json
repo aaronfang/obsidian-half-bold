@@ -1,7 +1,7 @@
 {
   "id": "half-bold",
   "name": "Half Bold",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.5.0",
   "description": "阅读辅助插件：为中文和英文阅读单元强调前半部分，减轻 ADHD 阅读压力。",
   "author": "Half Bold contributors",

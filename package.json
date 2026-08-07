@@ -1,6 +1,6 @@
 {
   "name": "obsidian-half-bold",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Half Bold reading support for Chinese and English in Obsidian.",
   "private": true,
   "scripts": {

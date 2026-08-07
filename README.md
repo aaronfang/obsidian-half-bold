@@ -39,7 +39,6 @@ Half Bold 是一个 Obsidian 阅读辅助插件，面向 ADHD 用户和容易产
 
 - `main.js`
 - `manifest.json`
-- `styles.css`
 
 在目标 Vault 中创建插件目录：
 
@@ -47,13 +46,12 @@ Half Bold 是一个 Obsidian 阅读辅助插件，面向 ADHD 用户和容易产
 <Vault>/.obsidian/plugins/half-bold/
 ```
 
-将三个文件放入该目录，最终结构如下：
+将两个文件放入该目录，最终结构如下：
 
 ```text
 <Vault>/.obsidian/plugins/half-bold/
 ├── main.js
-├── manifest.json
-└── styles.css
+└── manifest.json
 ```
 
 然后：
@@ -62,6 +60,40 @@ Half Bold 是一个 Obsidian 阅读辅助插件，面向 ADHD 用户和容易产
 2. 打开「设置 → 第三方插件」
 3. 启用 `Half Bold`
 4. 打开一篇笔记并切换到 Reading View
+
+> 不建议把正在开发的插件目录直接放在 iCloud Vault 中跨设备同步。iCloud 可能将
+> JavaScript/CSS 文件变成按需下载的 `dataless` 占位文件，Obsidian 会在启动加载插件时
+> 等待文件读取并提示插件加载超时。
+>
+> 发布包现在只依赖 `main.js` 和 `manifest.json`；样式源文件位于仓库的 `src/styles.css`，
+> 并在构建时内嵌到 `main.js`。发布目录中不应存在 `styles.css`，否则 Obsidian 仍会尝试
+> 自动读取它。
+
+### 多设备同步建议
+
+插件的 `main.js` 是 Obsidian 启动时必须读取的文件，因此任何云盘方案都必须保证它在本机
+已经下载完成。最稳妥的方案是使用 Obsidian Sync；它会在设备上保留本地 Vault 副本，并且
+可以在 Sync 设置中分别打开 **Installed community plugins list** 和
+**Active community plugin list**。
+
+如果继续使用 iCloud：
+
+1. 在每台 Mac 上对 `iCloud Drive/Obsidian/<Vault>` 选择「始终保留下载」；
+2. 较旧 macOS 上关闭 iCloud 的「优化 Mac 存储」；
+3. 在另一台设备打开 Vault 前，先确认 iCloud 已完成同步；
+4. 确认插件目录中只有 `main.js`、`manifest.json` 和 Obsidian 生成的 `data.json`，
+   不要保留旧的 `styles.css`；
+5. 只在一台设备上启用插件，等待 `.obsidian/community-plugins.json` 同步完成后，再在
+   其他设备重新加载插件列表。
+
+可以在 macOS 上检查插件文件是否仍是 iCloud 占位文件：
+
+```bash
+ls -lO "<Vault>/.obsidian/plugins/half-bold"
+```
+
+如果输出包含 `dataless` 或 `compressed`，先在 Finder 中选择「下载」或「始终保留下载」，
+再启动 Obsidian。
 
 ### 从源码构建
 
@@ -96,7 +128,6 @@ npm run build
 ```text
 main.js
 manifest.json
-styles.css
 ```
 
 ## 使用方法

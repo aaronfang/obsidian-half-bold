@@ -524,6 +524,7 @@ var HalfBoldPlugin = class extends import_obsidian2.Plugin {
   async onload() {
     const storedData = await this.loadData();
     this.settings = normalizeSettings(storedData);
+    this.addStyle();
     this.applyCssVariables();
     this.addRibbonIcon("bold", "\u5207\u6362 Half Bold / Toggle Half Bold", () => {
       void this.toggleEnabled();
@@ -562,6 +563,7 @@ var HalfBoldPlugin = class extends import_obsidian2.Plugin {
     this.activeRenderer?.clear();
     this.highlightRenderer.clear();
     this.classicRenderer.clear();
+    this.removeStyle();
     this.clearCssVariables();
   }
   async saveSettings() {
@@ -650,6 +652,16 @@ var HalfBoldPlugin = class extends import_obsidian2.Plugin {
     root.style.removeProperty("--half-bold-primary-weight");
     root.style.removeProperty("--half-bold-stroke-width");
     root.style.removeProperty("--half-bold-ink-shadow");
+  }
+  addStyle() {
+    const style = document.createElement("style");
+    style.id = "half-bold-styles";
+    style.textContent = "::highlight(half-bold-primary) {\n  color: var(--text-normal);\n  -webkit-text-stroke-color: currentColor;\n  -webkit-text-stroke-width: var(--half-bold-stroke-width, 0.02em);\n  text-shadow: var(--half-bold-ink-shadow, 0 0 0.06em currentColor);\n}\n\n::highlight(half-bold-secondary) {\n  color: color-mix(\n    in srgb,\n    var(--text-normal) calc(var(--half-bold-faded-opacity, 0.8) * 100%),\n    transparent\n  );\n}\n\n.half-bold-primary {\n  color: var(--text-normal);\n  font-weight: var(--half-bold-primary-weight, 700);\n  text-shadow: var(--half-bold-ink-shadow, 0 0 0.04em currentColor);\n}\n\n.half-bold-secondary {\n  color: var(--text-normal);\n  opacity: var(--half-bold-faded-opacity, 0.8);\n}\n";
+    document.head.appendChild(style);
+    this.register(() => style.remove());
+  }
+  removeStyle() {
+    document.getElementById("half-bold-styles")?.remove();
   }
 };
 function normalizeSettings(data) {
