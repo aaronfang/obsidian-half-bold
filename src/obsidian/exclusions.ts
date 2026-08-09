@@ -115,12 +115,22 @@ export function mapSegmentsToTextNodes(
 ): TextNodeSegment[] {
   const mapped: TextNodeSegment[] = [];
   let nodeStart = 0;
+  let segmentIndex = 0;
 
   for (const node of block.nodes) {
     const nodeText = node.nodeValue ?? "";
     const nodeEnd = nodeStart + nodeText.length;
 
-    for (const segment of segments) {
+    while (segmentIndex < segments.length && segments[segmentIndex].end <= nodeStart) {
+      segmentIndex += 1;
+    }
+
+    for (let index = segmentIndex; index < segments.length; index += 1) {
+      const segment = segments[index];
+      if (segment.start >= nodeEnd) {
+        break;
+      }
+
       if (segment.end <= nodeStart || segment.start >= nodeEnd) {
         continue;
       }

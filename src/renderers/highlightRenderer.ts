@@ -23,6 +23,8 @@ interface HighlightEnvironment {
 
 export const PRIMARY_HIGHLIGHT_NAME = "half-bold-primary";
 export const SECONDARY_HIGHLIGHT_NAME = "half-bold-secondary";
+export const SEMANTIC_HIGHLIGHT_NAME = "half-bold-semantic";
+export const SEMANTIC_SECONDARY_HIGHLIGHT_NAME = "half-bold-semantic-secondary";
 
 function getEnvironment(): HighlightEnvironment {
   return globalThis as unknown as HighlightEnvironment;
@@ -46,6 +48,8 @@ export class HighlightRenderer implements Renderer {
 
     const primaryRanges: Range[] = [];
     const secondaryRanges: Range[] = [];
+    const semanticRanges: Range[] = [];
+    const semanticSecondaryRanges: Range[] = [];
 
     for (const root of roots) {
       for (const block of collectTextBlocks(root)) {
@@ -54,8 +58,12 @@ export class HighlightRenderer implements Renderer {
           const range = createRange(segment.node, segment.start, segment.end);
           if (segment.kind === "primary") {
             primaryRanges.push(range);
-          } else {
+          } else if (segment.kind === "secondary") {
             secondaryRanges.push(range);
+          } else if (segment.kind === "semantic-secondary") {
+            semanticSecondaryRanges.push(range);
+          } else {
+            semanticRanges.push(range);
           }
         }
       }
@@ -63,12 +71,19 @@ export class HighlightRenderer implements Renderer {
 
     registry.set(PRIMARY_HIGHLIGHT_NAME, createHighlight(Highlight, primaryRanges));
     registry.set(SECONDARY_HIGHLIGHT_NAME, createHighlight(Highlight, secondaryRanges));
+    registry.set(SEMANTIC_HIGHLIGHT_NAME, createHighlight(Highlight, semanticRanges));
+    registry.set(
+      SEMANTIC_SECONDARY_HIGHLIGHT_NAME,
+      createHighlight(Highlight, semanticSecondaryRanges),
+    );
   }
 
   clear(): void {
     const registry = getEnvironment().CSS?.highlights;
     registry?.delete(PRIMARY_HIGHLIGHT_NAME);
     registry?.delete(SECONDARY_HIGHLIGHT_NAME);
+    registry?.delete(SEMANTIC_HIGHLIGHT_NAME);
+    registry?.delete(SEMANTIC_SECONDARY_HIGHLIGHT_NAME);
   }
 }
 

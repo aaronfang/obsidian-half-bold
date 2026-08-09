@@ -10,6 +10,10 @@ Half Bold 是一个 Obsidian 阅读辅助插件，面向 ADHD 用户和容易产
 - 英文单词前半部分强调，后半部分淡化
 - 中文使用智能分词，并重新组合为较自然的阅读单元
 - 支持固定字数中文分组回退模式
+- 支持 Semantic 语义强调：只强调部分高价值词，减少连续视觉条纹
+- 支持 Classic 逐词半粗模式
+- 可选连接本机 Ollama，使用本地 LLM 分析文章语义
+- 语义结果按文章保存为 `.half-bold.semantic.json` sidecar
 - 支持长文章和 Obsidian 增量渲染
 - 优先使用 CSS Custom Highlight，不修改原始 Markdown Preview DOM
 - 不支持 CSS Highlight API 时自动使用 Classic 兼容模式
@@ -22,7 +26,7 @@ Half Bold 是一个 Obsidian 阅读辅助插件，面向 ADHD 用户和容易产
   - 插件元数据区域
 - 提供命令面板命令和 Ribbon 图标开关
 - 支持设置持久化
-- 所有文本处理在本地完成，不上传笔记内容
+- 规则分词和渲染在本地完成；Ollama 模式只连接用户配置的本机 Ollama 地址
 
 ## 当前限制
 
@@ -30,6 +34,7 @@ Half Bold 是一个 Obsidian 阅读辅助插件，面向 ADHD 用户和容易产
 - Live Preview 和 Source Mode 暂不支持
 - `Intl.Segmenter` 的中文分词依赖 Obsidian 使用的 Electron/Chromium 环境
 - 专业术语、产品名和新词可能需要使用固定分组模式，或后续通过自定义词表优化
+- Ollama 语义分析需要本机运行 Ollama；其他设备可以读取已同步的 sidecar，但不能直接调用 Mac 的 `127.0.0.1`
 
 ## 安装
 
@@ -152,7 +157,25 @@ manifest.json
 
 #### 强调比例
 
-控制每个英文单词或中文阅读单元中保持强调的比例。默认值为 `0.6`。
+Classic 模式下控制每个英文单词或中文阅读单元中保持强调的比例。默认值为 `0.35`。
+
+#### 强调模式
+
+- `Semantic`：只强调部分高价值词或短语，选中的词完整加粗；
+- `Classic`：对每个英文单词或中文阅读单元强调前半部分。
+
+#### 语义分析器
+
+- `Heuristic`：使用本地停用词、词长、技术术语和密度规则；
+- `Ollama`：从文件列表右键分析 Markdown 文章，使用本机 Ollama 模型评分。
+
+分析结果保存到文章旁：
+
+```text
+<note>.md.half-bold.semantic.json
+```
+
+文章未修改时会复用缓存，分析进度和完成状态会显示在 Notice 和状态栏中。
 
 #### 淡化透明度
 
@@ -216,7 +239,7 @@ src/
 
 ## 隐私
 
-Half Bold 不需要网络请求，也不会将笔记内容上传到外部服务。分词、文本范围计算和渲染均在本地 Obsidian 环境中完成。
+Half Bold 的规则分词、缓存匹配和渲染均在本地 Obsidian 环境中完成。启用 Ollama 时，文章内容会发送到用户配置的本机 Ollama 服务，不会发送到 Half Bold 自有服务器或第三方云端 API。
 
 ## 许可证
 
